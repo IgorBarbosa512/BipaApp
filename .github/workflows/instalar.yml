@@ -1,0 +1,28 @@
+name: Instalar Bipacota
+on:
+  push:
+    paths: ["bipacota-github.zip"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  instalar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descompactar o pacote
+        run: |
+          unzip -o bipacota-github.zip -d /tmp/pacote
+          if [ -d /tmp/pacote/bipacota-github ]; then
+            cp -a /tmp/pacote/bipacota-github/. .
+          else
+            cp -a /tmp/pacote/. .
+          fi
+          rm -f bipacota-github.zip
+      - name: Salvar no repositório
+        run: |
+          git config user.name "Bipacota"
+          git config user.email "bipacota@users.noreply.github.com"
+          git add -A
+          git commit -m "Instalar Bipacota" || echo "Nada novo"
+          git push
